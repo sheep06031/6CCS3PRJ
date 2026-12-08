@@ -1,3 +1,5 @@
+import random
+
 ROWS, COLS = 7, 10
 WIND = [0, 0, 0, 1, 1, 1, 2, 2, 1, 0]
 START = (3,0)
@@ -29,3 +31,35 @@ class WindyGridworld:
 
         return self.state, reward, done
 
+def qtable():
+    Q = {}
+    for r in range(ROWS):
+        for c in range(COLS):
+            Q[(r,c)] = [0, 0, 0, 0]
+
+    return Q
+
+def best_action(Q, s):
+    return Q[s].index(max(Q[s]))
+
+
+def choose_action(Q, s, epsilon):
+    if random.random() < epsilon:
+        return random.randrange(4)
+    else:
+        return best_action(Q, s)
+    
+
+Q = qtable()
+print(len(Q))       
+print(Q[(3, 0)])    
+
+Q[(4, 7)] = [-3, -1, -5, -4]
+print(best_action(Q, (4, 7)))   
+print(best_action(Q, (3, 0)))  
+
+count = [0, 0, 0, 0]
+for i in range(1000):
+    a = choose_action(Q, (4, 7), 0.1)
+    count[a] += 1
+print(count)
