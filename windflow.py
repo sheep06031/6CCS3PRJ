@@ -48,18 +48,57 @@ def choose_action(Q, s, epsilon):
         return random.randrange(4)
     else:
         return best_action(Q, s)
+
+def update(Q, s, a, r, s_next, done, alpha, gamma):
+    if done:
+        target = r 
+    else:
+        target = r + gamma * max(Q[s_next])
+    Q[s][a] = Q[s][a] + alpha * (target - Q[s][a])
     
-
+    
+env = WindyGridworld()
 Q = qtable()
-print(len(Q))       
-print(Q[(3, 0)])    
+alpha, gamma, epsilon = 0.5, 1.0, 0.1
 
-Q[(4, 7)] = [-3, -1, -5, -4]
-print(best_action(Q, (4, 7)))   
-print(best_action(Q, (3, 0)))  
+for episode in range(500):
+    s = env.reset()
+    done = False
+    steps = 0
+    while not done:
 
-count = [0, 0, 0, 0]
-for i in range(1000):
-    a = choose_action(Q, (4, 7), 0.1)
-    count[a] += 1
-print(count)
+        a = choose_action(Q,s,epsilon)
+
+        s_next, r, done = env.step(a)
+
+        update(Q, s, a, r, s_next, done,alpha, gamma)
+
+        s = s_next
+        steps += 1
+    if episode % 50 == 0:
+        print(episode, steps)
+
+s = env.reset()
+path = [s]
+done = False
+
+while not done and len(path) < 100:     
+    a = best_action(Q, s)               
+    s, r, done = env.step(a)            
+    path.append(s)
+
+print(len(path) - 1, path)
+
+for r in range(ROWS):
+    line = ""
+    for c in range(COLS):
+        if (r, c) == START:
+            line += " S"
+        elif (r, c) == GOAL:
+            line += " G"
+        elif (r, c) in path:
+            line += " *"
+        else:
+            line += " ."
+    print(line)
+print(" " + " ".join(str(w) for w in WIND))
