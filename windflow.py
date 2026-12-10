@@ -1,4 +1,6 @@
 import random
+import time
+
 
 ROWS, COLS = 7, 10
 WIND = [0, 0, 0, 1, 1, 1, 2, 2, 1, 0]
@@ -55,50 +57,48 @@ def update(Q, s, a, r, s_next, done, alpha, gamma):
     else:
         target = r + gamma * max(Q[s_next])
     Q[s][a] = Q[s][a] + alpha * (target - Q[s][a])
-    
-    
-env = WindyGridworld()
-Q = qtable()
-alpha, gamma, epsilon = 0.5, 1.0, 0.1
 
-for episode in range(500):
+
+def train(episodes, alpha, gamma, epsilon):
+    env = WindyGridworld()
+    Q = qtable()
+    steps_log = []                      
+
+    start = time.monotonic()
+    for episode in range(episodes):
+        s = env.reset()
+        done = False
+        steps = 0
+        while not done:
+            a = choose_action(Q, s, epsilon)
+            s_next, r, done = env.step(a)
+            update(Q, s, a, r, s_next, done, alpha, gamma)
+            s = s_next
+            steps += 1
+        steps_log.append(steps)         
+    elapsed = time.monotonic() - start  
+
+    return Q, steps_log, elapsed
+
+
+def greedy_path(Q, max_steps=100):
+    env = WindyGridworld()
     s = env.reset()
+    path = [s]
     done = False
-    steps = 0
-    while not done:
+    while not done and len(path) <= max_steps:
+        s, r, done = env.step(best_action(Q, s))
+        path.append(s)
+    return path
 
-        a = choose_action(Q,s,epsilon)
 
-        s_next, r, done = env.step(a)
 
-        update(Q, s, a, r, s_next, done,alpha, gamma)
+Q, steps_log, elapsed = train(500, 0.5, 1.0, 0.1)
+print("time:", elapsed)
+print("first 10:", steps_log[:10])
+print("last 10:", steps_log[-10:])
 
-        s = s_next
-        steps += 1
-    if episode % 50 == 0:
-        print(episode, steps)
-
-s = env.reset()
-path = [s]
-done = False
-
-while not done and len(path) < 100:     
-    a = best_action(Q, s)               
-    s, r, done = env.step(a)            
-    path.append(s)
-
+path = greedy_path(Q)
 print(len(path) - 1, path)
-
-for r in range(ROWS):
-    line = ""
-    for c in range(COLS):
-        if (r, c) == START:
-            line += " S"
-        elif (r, c) == GOAL:
-            line += " G"
-        elif (r, c) in path:
-            line += " *"
-        else:
-            line += " ."
-    print(line)
-print(" " + " ".join(str(w) for w in WIND))
+    
+    
