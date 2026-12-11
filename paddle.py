@@ -1,27 +1,25 @@
 from adafruit_display_shapes.rect import Rect
 from adafruit_clue import clue
 
+SCREEN = 240
+STEP = 3
 
 class Paddle:
-
     def __init__(self, x, y, width, height, color):
         self.paddle = Rect(
-            x=10,
+            x=x,
             y=y,
-            width=10,
-            height=40,
-            fill=0xFFFFFF
+            width=width,
+            height=height,
+            fill=color
         )
 
     def getShape(self):
         return self.paddle
-        pass
 
     def move(self):
-        if clue.button_a:
-            if self.paddle.y < 240 - self.paddle.width:
-                self.paddle.y -= 3
-        if clue.button_b:
-            if self.paddle.y > 0:
-                self.paddle.y -= -3
-        pass
+        # A button -> move left, B button -> move right
+        if clue.button_a and self.paddle.x > 0:
+            self.paddle.x = max(0, self.paddle.x - STEP)
+        if clue.button_b and self.paddle.x < SCREEN - self.paddle.width:
+            self.paddle.x = min(SCREEN - self.paddle.width, self.paddle.x + STEP)

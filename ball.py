@@ -1,4 +1,3 @@
-
 from adafruit_display_shapes.circle import Circle
 
 class Ball:
@@ -30,12 +29,12 @@ class Ball:
             self.posy + self.radius >= paddle.y and
             self.posy - self.radius <= paddle.y + paddle.height):
 
-            if self.vx > 0:
-                self.posx = paddle.x - self.radius
+            if self.vy > 0:
+                self.posy = paddle.y - self.radius
             else:
-                self.posx = paddle.x + paddle.width + self.radius
+                self.posy = paddle.y + paddle.height + self.radius
 
-            self.vx *= -1
+            self.vy *= -1
 
         if self.posx <= self.radius:
             self.posx = self.radius
